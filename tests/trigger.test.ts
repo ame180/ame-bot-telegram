@@ -1,6 +1,6 @@
 import type { Message } from 'grammy/types';
 import { describe, expect, it } from 'vitest';
-import { isAddressedToBot, stripMention } from '../src/trigger.js';
+import { botIdentityFrom, isAddressedToBot, stripMention } from '../src/trigger.js';
 
 const bot = { id: 999, username: 'ame_bot' };
 
@@ -92,5 +92,15 @@ describe('stripMention', () => {
 
   it('returns an empty string for a bare mention', () => {
     expect(stripMention('@ame_bot', 'ame_bot')).toBe('');
+  });
+});
+
+describe('botIdentityFrom', () => {
+  it('keeps the id and username of a bot that has a username', () => {
+    expect(botIdentityFrom({ id: 999, username: 'ame_bot' })).toEqual(bot);
+  });
+
+  it('refuses a bot without a username, since mentions could not be detected', () => {
+    expect(() => botIdentityFrom({ id: 999 })).toThrow('Bot has no username');
   });
 });

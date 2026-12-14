@@ -40,7 +40,7 @@ const agent = new Agent({
   timeZone: config.timeZone,
 });
 
-const bot = createBot({
+const bot = await createBot({
   botToken: config.botToken,
   updateTimeoutSeconds: config.updateTimeoutSeconds,
   texts,
