@@ -8,7 +8,7 @@ import { describeAuthor } from './storage/fromTelegram.js';
 import type { MessageStore } from './storage/messages.js';
 import { recordIncomingMessages, recordMessage } from './storage/recorder.js';
 import { keepTyping, type ReplyTarget, sendReply } from './telegram/send.js';
-import { isAddressedToBot, stripMention } from './trigger.js';
+import { botIdentityFrom, isAddressedToBot, stripMention } from './trigger.js';
 
 export interface BotDependencies {
   botToken: string;
@@ -19,9 +19,11 @@ export interface BotDependencies {
   store: MessageStore;
 }
 
-export function createBot(dependencies: BotDependencies): Bot {
+export async function createBot(dependencies: BotDependencies): Promise<Bot> {
   const { texts, agent, backgroundTasks, store } = dependencies;
   const bot = new Bot(dependencies.botToken);
+  await bot.init();
+  const identity = botIdentityFrom(bot.botInfo);
 
   const replyAndRecord = async (api: Api, target: ReplyTarget, text: string) => {
     for (const sentMessage of await sendReply(api, target, text)) {
@@ -37,12 +39,12 @@ export function createBot(dependencies: BotDependencies): Bot {
   bot.on(['message:text', 'message:caption'], async (ctx) => {
     const message = ctx.message;
 
-    if (!isAddressedToBot(message, ctx.me)) {
+    if (!isAddressedToBot(message, identity)) {
       return;
     }
 
     const target = replyTargetFor(message);
-    const question = stripMention(message.text ?? message.caption ?? '', ctx.me.username);
+    const question = stripMention(message.text ?? message.caption ?? '', identity.username);
 
     if (question === '') {
       await replyAndRecord(ctx.api, target, texts.responses.greeting);

@@ -5,6 +5,14 @@ export interface BotIdentity {
   username: string;
 }
 
+export function botIdentityFrom(botInfo: { id: number; username?: string }): BotIdentity {
+  if (!botInfo.username) {
+    throw new Error('Bot has no username; group mentions cannot be detected');
+  }
+
+  return { id: botInfo.id, username: botInfo.username };
+}
+
 export function isAddressedToBot(message: Message, bot: BotIdentity): boolean {
   if (message.chat.type === 'private') {
     return true;
